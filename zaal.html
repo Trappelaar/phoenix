@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phoenix JO8-groen — Zaalhockey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pitch: #0c3a63;
+    --pitch-deep: #072744;
+    --pitch-light: #17568e;
+    --flame: #ff7a1f;
+    --flame-dark: #d9490f;
+    --line: #eef3f8;
+    --ink: #0a1f30;
+    --muted: #7891a6;
+    --card: #ffffff;
+    --field-bg: #f2f5f8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--field-bg);
+    color: var(--ink);
+    padding-bottom: 60px;
+  }
+
+  /* ---- Header: pitch banner with center-line arc ---- */
+  .pitch-header {
+    background: linear-gradient(180deg, var(--pitch) 0%, var(--pitch-deep) 100%);
+    color: var(--line);
+    padding: 28px 20px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pitch-header::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -70px;
+    width: 220px;
+    height: 220px;
+    border: 2px solid rgba(238,243,248,0.18);
+    border-radius: 50%;
+    transform: translateX(-50%);
+  }
+
+  .pitch-header::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(238,243,248,0.18);
+  }
+
+  .header-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .mark {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  .club-name {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .club-name span {
+    color: var(--flame);
+  }
+
+  .subtitle {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(238,243,248,0.65);
+    margin-top: 2px;
+  }
+
+  .meta-row {
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    margin-top: 18px;
+    font-size: 0.8rem;
+    color: rgba(238,243,248,0.75);
+  }
+
+  /* ---- Body ---- */
+  .wrap {
+    max-width: 1000px;
+    margin: -22px auto 0;
+    padding: 0 16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---- Next match card ---- */
+  .match-card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(7,39,68,0.1);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    border-left: 5px solid var(--flame);
+  }
+
+  .match-card .eyebrow {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--flame-dark);
+    margin: 0 0 6px;
+  }
+
+  .match-card .match-date-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+  }
+
+  .match-card .match-date {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--pitch-deep);
+    margin: 0;
+    text-transform: capitalize;
+  }
+
+  .match-card .pill {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .match-card .pill.thuis { background: var(--pitch); }
+  .match-card .pill.uit { background: var(--flame); }
+
+  .match-card .field-value.stacked > span {
+    display: block;
+  }
+
+  .match-card .match-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px 18px;
+  }
+
+  .match-card .field-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .match-card .field-value {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .match-card .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  input[type="search"] {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(7,39,68,0.12);
+    font-family: 'Inter', sans-serif;
+  }
+
+  input[type="search"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--flame);
+  }
+
+  button.refresh {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--flame);
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(217,73,15,0.35);
+  }
+
+  button.refresh:hover {
+    background: var(--flame-dark);
+  }
+
+  .table-scroll {
+    background: var(--card);
+    border-radius: 10px;
+    overflow: auto;
+    max-height: 68vh;
+    box-shadow: 0 2px 12px rgba(7,39,68,0.1);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.88rem;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--pitch);
+    color: var(--line);
+    text-align: left;
+    padding: 11px 14px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  thead th:hover {
+    background: var(--pitch-light);
+  }
+
+  thead th .arrow {
+    font-size: 0.75em;
+    color: var(--flame);
+    margin-left: 4px;
+  }
+
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #e6ebf0;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: #fff3ea;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .state {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .error {
+    background: #fdecea;
+    color: #b3261e;
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .row-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 5px 12px;
+    background: var(--pitch-deep);
+    color: var(--flame);
+    border-radius: 6px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Zaal: aanvullingen ---- */
+  .meta-row a {
+    color: var(--flame);
+    text-decoration: none;
+    margin-left: 12px;
+    font-weight: 600;
+  }
+  .meta-row a:hover { text-decoration: underline; }
+
+  .match-card .pill.dome { background: var(--pitch); }
+  .match-card .pill.uitlocatie { background: var(--flame); }
+
+  .field-value a {
+    color: var(--pitch-light);
+    text-decoration: none;
+  }
+  .field-value a:hover { text-decoration: underline; }
+
+  .field-note {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .muted { color: var(--muted); font-weight: 400; }
+
+  .section-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 16px 0 8px;
+  }
+
+  .games {
+    display: grid;
+    gap: 8px;
+  }
+
+  .game {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 4px 12px;
+    align-items: baseline;
+    background: var(--field-bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .game-time {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--pitch-deep);
+  }
+
+  .game-title {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .game-title .pill {
+    margin-left: 6px;
+    vertical-align: 1px;
+    font-size: 0.6rem;
+    padding: 2px 8px;
+  }
+
+  .game-sub {
+    grid-column: 2;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .game-sub strong { color: var(--ink); font-weight: 500; }
+
+  .info-card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(7,39,68,0.1);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+
+  .info-card h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pitch-deep);
+    margin: 0 0 10px;
+  }
+
+  .info-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .info-card li + li { margin-top: 6px; }
+  .info-card li::marker { color: var(--flame); }
+
+  details.info-card summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  details.info-card summary::-webkit-details-marker { display: none; }
+  details.info-card summary h2 { display: inline; }
+  details.info-card summary::after {
+    content: "▾";
+    float: right;
+    color: var(--flame);
+  }
+  details.info-card[open] summary::after { content: "▴"; }
+  details.info-card[open] summary { margin-bottom: 10px; }
+
+  .tasks-table { overflow-x: auto; }
+  .tasks-table table { font-size: 0.85rem; }
+  .tasks-table th {
+    position: static;
+    cursor: default;
+  }
+  .tasks-table thead th:hover { background: var(--pitch); }
+  .tasks-table td.num { text-align: center; }
+  .tasks-table td.note { white-space: normal; min-width: 220px; color: var(--muted); }
+
+  h2.block-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pitch-deep);
+    margin: 26px 0 10px;
+  }
+
+  tbody tr.day-alt td { background: #f7f9fb; }
+  tbody tr.day-start td { border-top: 2px solid #d5dee7; }
+  tbody tr:hover td { background: #fff3ea; }
+</style>
+</head>
+<body>
+
+<div class="pitch-header">
+  <div class="header-inner">
+    <img class="mark" src="https://irp.cdn-website.com/03c81d27/dms3rep/multi/opt/Phoenix+logo+transparant-640w.png" alt="Phoenix logo">
+    <div>
+      <p class="club-name">Phoenix <span>JO8-groen</span></p>
+      <div class="subtitle">Takenschema zaalhockey</div>
+    </div>
+  </div>
+  <div class="meta-row"><span id="loadedAt"></span><a href="index.html">Veldschema →</a></div>
+</div>
+
+<div class="wrap">
+  <div class="match-card" id="matchCard">
+    <p class="eyebrow">Eerstvolgende speeldag</p>
+    <div class="state" style="padding:0;">Data laden…</div>
+  </div>
+
+  <details class="info-card" id="afsprakenCard" open>
+    <summary><h2>Goed om te weten</h2></summary>
+    <ul id="afspraken"></ul>
+  </details>
+
+  <h2 class="block-title">Speelschema</h2>
+  <div class="toolbar">
+    <input type="search" id="filterInput" placeholder="Zoeken, bijv. je naam…" />
+    <button class="refresh" id="refreshBtn">Ververs</button>
+  </div>
+
+  <div id="content" class="table-scroll">
+    <div class="state">Data laden…</div>
+  </div>
+  <div class="row-count" id="rowCount"></div>
+
+  <div id="tasksBlock" hidden>
+    <h2 class="block-title">Taken per gezin</h2>
+    <div class="table-scroll tasks-table" id="tasksTable"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+  // Gepubliceerde CSV-link van het tabblad "Zaalprogramma JO8-Groen"
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQEzjXJDy0qjSKPHywiRUDzht0i_2nQgDHcAQvwStveGfsvviH63Kz7pkSFh0A355_T2drTeeYoXYho/pub?gid=1945630644&single=true&output=csv";
+
+  // Verzameltijd in minuten voor de eerste wedstrijd van de dag.
+  // Thuis (Phoenix Hockey Dome, Zeist) 30 min; elders 50 min.
+  // Wijkt een uitlocatie af? Voeg in de sheet een kolom "Verzamelen" toe met de tijd (bv. 9:10); die gaat dan voor.
+  const VERZAMEL_THUIS_MIN = 30;
+  const VERZAMEL_UIT_MIN = 50;
+  const THUIS_LOCATIE = /phoenix\s*hockey\s*dome|zeist/i;
+
+  // Gebruikt als het blok met afspraken niet in de sheet gevonden wordt
+  const FALLBACK_AFSPRAKEN = [
+    'Wedstrijdopzet: Op elke speeldag worden 2 wedstrijden in één sporthal gespeeld.',
+    'Zaalleiding (10 en 23 jan): Wij leveren de zaalleiding in de Phoenix Dome. Taak: zaal openen/ontvangen, centrale toeter/tijd bedienen en zaal netjes houden.',
+    'Spelbegeleiding: Alleen bij thuiswedstrijden levert Phoenix 1 spelbegeleider.',
+    'Uitrusting & Tenue: Schone zaalhockeyschoenen en zaalhandschoen verplicht! Beide tenues (thuis- en uittenue) gaan standaard op elke speeldag mee.',
+    "Rijdienst: Bij zaalspeeldagen buiten de Phoenix Hockey Dome verzorgt de ouder van de pauzehap samen met Jochiem & Maarten de rijdienst (3 auto's). In Zeist rijdt iedereen zelf."
+  ];
+
+  let allRows = [];
+  let headers = [];
+  let sortState = { col: null, dir: 1 };
+  let col = {};
+
+  const contentEl = document.getElementById('content');
+  const loadedAtEl = document.getElementById('loadedAt');
+  const rowCountEl = document.getElementById('rowCount');
+  const filterInput = document.getElementById('filterInput');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const matchCardEl = document.getElementById('matchCard');
+  const afsprakenEl = document.getElementById('afspraken');
+  const tasksBlockEl = document.getElementById('tasksBlock');
+  const tasksTableEl = document.getElementById('tasksTable');
+
+  function showState(html) {
+    contentEl.innerHTML = `<div class="state">${html}</div>`;
+  }
+
+  function showError(message) {
+    contentEl.innerHTML = `<div class="error"><strong>Kon de data niet laden.</strong><br>${message}</div>`;
+    matchCardEl.innerHTML = `<p class="eyebrow">Eerstvolgende speeldag</p><div class="empty">Geen data.</div>`;
+    rowCountEl.textContent = '';
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function parseDateFlexible(str) {
+    if (!str) return null;
+    str = String(str).trim();
+    let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/);
+    if (m) {
+      let year = +m[3];
+      if (year < 100) year += 2000;
+      return new Date(year, +m[2] - 1, +m[1]);
+    }
+    return null;
+  }
+
+  function parseTimeToMinutes(str) {
+    if (!str) return null;
+    const m = String(str).trim().match(/^(\d{1,2})[:.h](\d{2})/);
+    if (!m) return null;
+    return (+m[1]) * 60 + (+m[2]);
+  }
+
+  function minutesToTimeLabel(mins) {
+    const wrapped = ((mins % 1440) + 1440) % 1440;
+    return String(Math.floor(wrapped / 60)).padStart(2, '0') + ':' + String(wrapped % 60).padStart(2, '0');
+  }
+
+  function findCol(pattern) {
+    return headers.findIndex(h => pattern.test(h));
+  }
+
+  function todayStart() {
+    const t = new Date();
+    t.setHours(0, 0, 0, 0);
+    return t;
+  }
+
+  // "(Thuis)" / "(Uit)" uit de wedstrijdnaam
+  function thuisUit(str) {
+    const m = String(str || '').match(/\(\s*(thuis|uit)\s*\)/i);
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  function stripThuisUit(str) {
+    return String(str || '').replace(/\(\s*(thuis|uit)\s*\)/i, '').trim();
+  }
+
+  // Waarden als "- (Uitwedstrijd)" betekenen: geen taak
+  function isNoTask(val) {
+    return /^\s*-/.test(String(val || ''));
+  }
+
+  function formatValue(val) {
+    if (isNoTask(val)) {
+      const rest = String(val).replace(/^\s*-\s*/, '').replace(/^\((.*)\)$/, '$1');
+      return `<span class="muted">Geen${rest ? ' — ' + escapeHtml(rest) : ''}</span>`;
+    }
+    return escapeHtml(val);
+  }
+
+  // ---- Sheet uitlezen: het tabblad bevat meerdere blokken ----
+  function parseSheet(data) {
+    const cell = (r, i) => String(r[i] ?? '').trim();
+    const headerIdx = data.findIndex(r => /^datum$/i.test(cell(r, 0)));
+    if (headerIdx === -1) throw new Error('Geen kopregel met "Datum" gevonden in het tabblad.');
+
+    headers = data[headerIdx].map(h => String(h).trim());
+    while (headers.length && !headers[headers.length - 1]) headers.pop();
+
+    allRows = [];
+    for (let i = headerIdx + 1; i < data.length; i++) {
+      if (!parseDateFlexible(cell(data[i], 0))) break;
+      allRows.push(headers.map((_, c) => cell(data[i], c)));
+    }
+
+    // Afspraken: regels die met een bolletje beginnen
+    const afspraken = data
+      .map(r => cell(r, 0))
+      .filter(t => /^[•·\-–]\s*/.test(t) && t.length > 3)
+      .map(t => t.replace(/^[•·\-–]\s*/, ''));
+
+    // Overzicht taken per ouderpaar
+    let tasks = null;
+    const tIdx = data.findIndex(r => /^ouderpaar$/i.test(cell(r, 0)));
+    if (tIdx !== -1) {
+      const th = data[tIdx].map(h => String(h).trim());
+      const rows = [];
+      for (let i = tIdx + 1; i < data.length; i++) {
+        const first = cell(data[i], 0);
+        if (!first || /^totaal/i.test(first)) break;
+        rows.push(data[i].map(c => String(c ?? '').trim()));
+      }
+      tasks = { headers: th, rows };
+    }
+
+    return { afspraken, tasks };
+  }
+
+  function computeColumns() {
+    col = {
+      datum: 0,
+      aanvang: findCol(/aanvang/i),
+      wedstrijd: findCol(/wedstrijd/i),
+      locatie: findCol(/sporthal|adres|locatie/i),
+      veld: findCol(/^veld$/i),
+      spelbegeleider: findCol(/spelbegeleider/i),
+      verzamelen: findCol(/verzamel/i)
+    };
+  }
+
+  // Rijen groeperen per speeldag
+  function groupDays(rows) {
+    const map = new Map();
+    rows.forEach(row => {
+      const key = row[col.datum];
+      if (!map.has(key)) map.set(key, { key, date: parseDateFlexible(key), rows: [] });
+      map.get(key).rows.push(row);
+    });
+    const days = [...map.values()];
+    days.forEach(d => d.rows.sort((a, b) =>
+      (parseTimeToMinutes(a[col.aanvang]) ?? 0) - (parseTimeToMinutes(b[col.aanvang]) ?? 0)));
+    return days.sort((a, b) => a.date - b.date);
+  }
+
+  function verzamelInfo(day) {
+    const first = day.rows[0];
+    if (col.verzamelen !== -1 && first[col.verzamelen]) {
+      return { time: first[col.verzamelen], note: 'zie sheet' };
+    }
+    const start = parseTimeToMinutes(first[col.aanvang]);
+    if (start === null) return null;
+    const loc = col.locatie !== -1 ? first[col.locatie] : '';
+    const thuis = THUIS_LOCATIE.test(loc);
+    const mins = thuis ? VERZAMEL_THUIS_MIN : VERZAMEL_UIT_MIN;
+    return { time: minutesToTimeLabel(start - mins), note: `${mins} min voor de 1e wedstrijd` };
+  }
+
+  function isThuisLocatie(day) {
+    return col.locatie !== -1 && THUIS_LOCATIE.test(day.rows[0][col.locatie]);
+  }
+
+  function mapsLink(address) {
+    const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
+    return `<a href="${url}" target="_blank" rel="noopener">${escapeHtml(address)}</a>`;
+  }
+
+  function fieldHtml(label, valueHtml, note) {
+    return `<div><div class="field-label">${escapeHtml(label)}</div><div class="field-value">${valueHtml}${note ? `<span class="field-note">${escapeHtml(note)}</span>` : ''}</div></div>`;
+  }
+
+  function renderMatchCard() {
+    const today = todayStart();
+    const days = groupDays(allRows).filter(d => d.date && d.date >= today);
+
+    if (!days.length) {
+      matchCardEl.innerHTML = `<p class="eyebrow">Eerstvolgende speeldag</p><div class="empty">Geen aankomende speeldag gevonden.</div>`;
+      return;
+    }
+
+    const day = days[0];
+    const first = day.rows[0];
+    const dateLabel = day.date.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    const thuis = isThuisLocatie(day);
+    const locPill = `<span class="pill ${thuis ? 'dome' : 'uitlocatie'}">${thuis ? 'Phoenix Dome' : 'Uitlocatie'}</span>`;
+
+    // Algemene info van de dag
+    let general = '';
+    const vz = verzamelInfo(day);
+    if (vz) general += fieldHtml('Verzamelen', escapeHtml(vz.time), vz.note);
+    if (col.locatie !== -1 && first[col.locatie]) general += fieldHtml(headers[col.locatie], mapsLink(first[col.locatie]));
+    if (col.veld !== -1 && first[col.veld]) {
+      const velden = [...new Set(day.rows.map(r => r[col.veld]).filter(Boolean))];
+      general += fieldHtml(headers[col.veld], escapeHtml(velden.join(' / ')));
+    }
+
+    // Wedstrijden
+    const games = day.rows.map((r, i) => {
+      const tu = col.wedstrijd !== -1 ? thuisUit(r[col.wedstrijd]) : null;
+      const pill = tu ? `<span class="pill ${tu}">${tu === 'thuis' ? 'Thuis' : 'Uit'}</span>` : '';
+      const sb = col.spelbegeleider !== -1 ? r[col.spelbegeleider] : '';
+      const sub = col.spelbegeleider !== -1
+        ? `<div class="game-sub">${escapeHtml(headers[col.spelbegeleider])}: <strong>${formatValue(sb || '-')}</strong></div>`
+        : '';
+      return `<div class="game">
+          <div class="game-time">${escapeHtml(r[col.aanvang] || '')}</div>
+          <div class="game-title">${escapeHtml(stripThuisUit(r[col.wedstrijd]))}${pill}</div>
+          ${sub}
+        </div>`;
+    }).join('');
+
+    // Taken: overige kolommen. Gelijk voor beide wedstrijden → één keer tonen.
+    const skip = new Set([col.datum, col.aanvang, col.wedstrijd, col.locatie, col.veld, col.spelbegeleider, col.verzamelen]);
+    let tasks = '';
+    headers.forEach((h, i) => {
+      if (skip.has(i) || !h) return;
+      const vals = day.rows.map(r => r[i]);
+      if (!vals.some(Boolean)) return;
+      const uniq = [...new Set(vals)];
+      let html;
+      if (uniq.length === 1) {
+        html = formatValue(uniq[0]);
+      } else {
+        html = vals.map((v, n) => `<span class="field-note">Wedstrijd ${n + 1}</span>${v ? formatValue(v) : '<span class="muted">—</span>'}`).join('');
+      }
+      tasks += fieldHtml(h.replace(/\s*verzorgd door/i, ''), html);
+    });
+
+    matchCardEl.innerHTML = `
+      <p class="eyebrow">Eerstvolgende speeldag</p>
+      <div class="match-date-row">
+        <p class="match-date">${escapeHtml(dateLabel)}</p>
+        ${locPill}
+      </div>
+      <div class="match-fields">${general}</div>
+      <p class="section-label">Wedstrijden</p>
+      <div class="games">${games}</div>
+      ${tasks ? `<p class="section-label">Taken</p><div class="match-fields">${tasks}</div>` : ''}
+    `;
+  }
+
+  function renderAfspraken(list) {
+    const items = list.length ? list : FALLBACK_AFSPRAKEN;
+    afsprakenEl.innerHTML = items.map(t => {
+      const m = t.match(/^([^:]{2,60}):\s*(.*)$/);
+      return m ? `<li><strong>${escapeHtml(m[1])}:</strong> ${escapeHtml(m[2])}</li>` : `<li>${escapeHtml(t)}</li>`;
+    }).join('');
+  }
+
+  function renderTasks(tasks) {
+    if (!tasks || !tasks.rows.length) {
+      tasksBlockEl.hidden = true;
+      return;
+    }
+    const th = tasks.headers;
+    const spelerIdx = th.findIndex(h => /^speler$/i.test(h));
+    const noteIdx = th.findIndex(h => /toelichting/i.test(h));
+    const showCols = th.map((h, i) => i).filter(i => th[i] && i !== spelerIdx && i !== noteIdx);
+
+    let html = '<table><thead><tr>';
+    showCols.forEach(i => html += `<th>${escapeHtml(th[i].replace(/\s*\((wedstrijd|speeldag)\)/i, ''))}</th>`);
+    if (noteIdx !== -1) html += `<th>${escapeHtml(th[noteIdx])}</th>`;
+    html += '</tr></thead><tbody>';
+    tasks.rows.forEach(r => {
+      html += '<tr>';
+      showCols.forEach(i => {
+        const v = r[i] ?? '';
+        html += `<td class="${/^\d+$/.test(v) ? 'num' : ''}">${escapeHtml(v)}</td>`;
+      });
+      if (noteIdx !== -1) {
+        const notes = r.slice(noteIdx).filter(Boolean);
+        html += `<td class="note">${notes.map(escapeHtml).join('<br>')}</td>`;
+      }
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    tasksTableEl.innerHTML = html;
+    tasksBlockEl.hidden = false;
+  }
+
+  // Extra kolom "Verzamelen" in de tabel (bij de eerste wedstrijd van de dag)
+  function tableHeaders() {
+    if (col.verzamelen !== -1 || col.aanvang === -1) return headers;
+    const h = [...headers];
+    h.splice(col.aanvang + 1, 0, 'Verzamelen');
+    return h;
+  }
+
+  function tableRow(row, isFirstOfDay, day) {
+    if (col.verzamelen !== -1 || col.aanvang === -1) return row;
+    const r = [...row];
+    const vz = isFirstOfDay ? verzamelInfo(day) : null;
+    r.splice(col.aanvang + 1, 0, vz ? vz.time : '');
+    return r;
+  }
+
+  function renderTable(rows) {
+    if (!rows.length) {
+      showState('Geen wedstrijden gevonden.');
+      rowCountEl.textContent = '';
+      return;
+    }
+
+    const th = tableHeaders();
+    const days = groupDays(allRows);
+    const dayByKey = new Map(days.map(d => [d.key, d]));
+    const grouped = sortState.col === null;
+
+    let html = '<table><thead><tr>';
+    th.forEach((h, i) => {
+      let arrow = '';
+      if (sortState.col === i) arrow = `<span class="arrow">${sortState.dir === 1 ? '▲' : '▼'}</span>`;
+      html += `<th data-col="${i}">${escapeHtml(h)}${arrow}</th>`;
+    });
+    html += '</tr></thead><tbody>';
+
+    let prevKey = null;
+    let dayNo = -1;
+    rows.forEach(row => {
+      const key = row[col.datum];
+      const day = dayByKey.get(key);
+      const isFirst = day && day.rows[0] === row;
+      const cells = tableRow(row, isFirst, day);
+      let cls = [];
+      if (grouped) {
+        if (key !== prevKey) { dayNo++; if (dayNo > 0) cls.push('day-start'); }
+        if (dayNo % 2 === 1) cls.push('day-alt');
+      }
+      prevKey = key;
+      html += `<tr class="${cls.join(' ')}">`;
+      cells.forEach((c, i) => {
+        html += `<td>${isNoTask(c) ? `<span class="muted">${escapeHtml(c)}</span>` : escapeHtml(c)}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+
+    contentEl.innerHTML = html;
+    const nDays = new Set(rows.map(r => r[col.datum])).size;
+    rowCountEl.textContent = `${rows.length} wedstrijd${rows.length === 1 ? '' : 'en'} · ${nDays} speeldag${nDays === 1 ? '' : 'en'}`;
+
+    contentEl.querySelectorAll('thead th').forEach(thEl => {
+      thEl.addEventListener('click', () => {
+        const c = parseInt(thEl.dataset.col, 10);
+        if (sortState.col === c) {
+          if (sortState.dir === -1) sortState = { col: null, dir: 1 };   // derde klik: terug naar standaard
+          else sortState.dir = -1;
+        } else {
+          sortState = { col: c, dir: 1 };
+        }
+        applyFilterAndSort();
+      });
+    });
+  }
+
+  function applyFilterAndSort() {
+    const query = filterInput.value.trim().toLowerCase();
+    const today = todayStart();
+
+    // Standaard: chronologisch, wedstrijden uit het verleden verborgen
+    let rows = groupDays(allRows)
+      .filter(d => !d.date || d.date >= today)
+      .flatMap(d => d.rows);
+
+    if (query) {
+      rows = rows.filter(row => row.some(cell => String(cell).toLowerCase().includes(query)));
+    }
+
+    if (sortState.col !== null) {
+      const th = tableHeaders();
+      // index in de tabel → index in de ruwe rij (de afgeleide kolom Verzamelen zit na Aanvang)
+      const name = th[sortState.col];
+      const rawIdx = headers.indexOf(name);
+      const dir = sortState.dir;
+      const key = rawIdx === -1
+        ? (r => parseTimeToMinutes(r[col.aanvang]) ?? 0)
+        : (r => r[rawIdx] ?? '');
+      rows = [...rows].sort((a, b) => {
+        const av = key(a), bv = key(b);
+        if (typeof av === 'number') return (av - bv) * dir;
+        const ad = parseDateFlexible(av), bd = parseDateFlexible(bv);
+        if (ad && bd) return (ad - bd) * dir;
+        const at = parseTimeToMinutes(av), bt = parseTimeToMinutes(bv);
+        if (at !== null && bt !== null) return (at - bt) * dir;
+        return String(av).localeCompare(String(bv), 'nl') * dir;
+      });
+    }
+
+    renderTable(rows);
+  }
+
+  function loadData() {
+    showState('Data laden…');
+    Papa.parse(SHEET_CSV_URL, {
+      download: true,
+      complete: (result) => {
+        try {
+          const data = result.data.filter(r => r.some(cell => String(cell).trim() !== ''));
+          if (!data.length) throw new Error('Het tabblad lijkt leeg te zijn.');
+          const { afspraken, tasks } = parseSheet(data);
+          computeColumns();
+          sortState = { col: null, dir: 1 };
+          loadedAtEl.textContent = 'Geladen: ' + new Date().toLocaleString('nl-NL');
+          renderMatchCard();
+          renderAfspraken(afspraken);
+          renderTasks(tasks);
+          applyFilterAndSort();
+        } catch (e) {
+          showError(escapeHtml(e.message));
+        }
+      },
+      error: (err) => {
+        showError('Controleer of het tabblad nog gepubliceerd is via Bestand → Delen → Publiceren op het web. (' + escapeHtml(err.message) + ')');
+      }
+    });
+  }
+
+  filterInput.addEventListener('input', applyFilterAndSort);
+  refreshBtn.addEventListener('click', loadData);
+
+  loadData();
+</script>
+</body>
+</html>
